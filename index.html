@@ -1,43 +1,34 @@
-<title>قائمة مهامي</title>
-
-<link rel="stylesheet" href="style.css">
-<div class="container">
-
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="قائمة مهام بسيطة لتنظيم يومك ومتابعة إنجازاتك.">
+  <title>قائمة مهامي</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
     <h1>قائمة مهامي 📝</h1>
     <p>نظّم يومك وأنجز مهامك بسهولة</p>
-
-    <div class="input-box">
-        <input 
-            type="text" 
-            id="taskInput" 
-            placeholder="اكتب مهمة جديدة..."
-        >
-
-        <button id="addTask">
-            إضافة
-        </button>
+    <form class="input-box" id="taskForm">
+      <label class="sr-only" for="taskInput">مهمة جديدة</label>
+      <input type="text" id="taskInput" placeholder="اكتب مهمة جديدة..." maxlength="180" autocomplete="off">
+      <button id="addTask" type="submit">إضافة</button>
+    </form>
+    <div class="summary" aria-live="polite">
+      <span id="taskCount">0 مهام</span>
+      <span id="completedCount">0 مكتملة</span>
     </div>
-
-    <div class="filters">
-        <button class="filter active" data-filter="all">
-            الكل
-        </button>
-
-        <button class="filter" data-filter="completed">
-            مكتملة
-        </button>
-
-        <button class="filter" data-filter="pending">
-            غير مكتملة
-        </button>
+    <div class="filters" role="group" aria-label="تصفية المهام">
+      <button class="filter active" type="button" data-filter="all" aria-pressed="true">الكل</button>
+      <button class="filter" type="button" data-filter="completed" aria-pressed="false">مكتملة</button>
+      <button class="filter" type="button" data-filter="pending" aria-pressed="false">غير مكتملة</button>
     </div>
-
-    <ul id="taskList"></ul>
-
-    <div class="empty-message" id="emptyMessage">
-        لا توجد مهام حاليًا ✨
-    </div>
-
-</div>
-
-<script src="script.js"></script>
+    <ul id="taskList" aria-label="المهام"></ul>
+    <div class="empty-message" id="emptyMessage">لا توجد مهام حاليًا ✨</div>
+    <button id="clearCompleted" class="clear-completed" type="button" hidden>حذف المهام المكتملة</button>
+  </main>
+  <script src="script.js" defer></script>
+</body>
+</html>
