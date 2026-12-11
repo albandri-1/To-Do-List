@@ -1,27 +1,32 @@
 # To-Do List
 
-A simple task management app built with HTML, CSS, and JavaScript.
+A browser-based task management application built with **HTML, CSS, and JavaScript**.
 
 ## Features
-- Add new tasks.
+- Add tasks and remove tasks.
 - Mark tasks as completed or active.
-- Delete tasks.
 - Filter tasks by all, completed, or pending.
-- Save tasks in the browser using localStorage.
+- Persist tasks in the browser with `localStorage`.
 - Responsive layout for smaller screens.
 
-## Built With
-- HTML
-- CSS
+## Technologies
+- HTML5
+- CSS3
 - JavaScript
+- Browser localStorage
 
 ## Run Locally
 1. Clone this repository.
 2. Open `index.html` in your browser.
 
-> Tasks are stored locally in the browser, so they are not synced between devices.
+No build tools or package installation are required.
 
 ## Project Structure
-- `index.html` — app structure.
+- `index.html` — application structure.
 - `style.css` — styling and responsive layout.
-- `script.js` — task interactions and local storage.
+- `script.js` — task logic, filtering, and local storage.
+
+## Notes
+Tasks are stored in the current browser only and are not synchronized between devices.
+
+[Back to my portfolio](https://github.com/albandri-1/my-profile)
