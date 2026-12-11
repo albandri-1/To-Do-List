@@ -1,84 +1,143 @@
-const taskInput = document.getElementById("taskInput"); const addTask = document.getElementById("addTask"); const taskList = document.getElementById("taskList"); const emptyMessage = document.getElementById("emptyMessage"); const filters = document.querySelectorAll(".filter");
-let tasks = JSON.parse(localStorage.getItem("tasks")) || []; let currentFilter = "all";
-function saveTasks() { localStorage.setItem("tasks", JSON.stringify(tasks)); }
-function showTasks() { taskList.innerHTML = "";
-let filteredTasks = tasks;
+"use strict";
 
-if (currentFilter === "completed") {
-    filteredTasks = tasks.filter(task => task.completed);
+const taskInput = document.getElementById("taskInput");
+const taskForm = document.getElementById("taskForm");
+const taskList = document.getElementById("taskList");
+const emptyMessage = document.getElementById("emptyMessage");
+const filters = [...document.querySelectorAll(".filter")];
+const taskCount = document.getElementById("taskCount");
+const completedCount = document.getElementById("completedCount");
+const clearCompletedButton = document.getElementById("clearCompleted");
+
+const STORAGE_KEY = "tasks";
+let currentFilter = "all";
+
+function loadTasks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(saved)
+      ? saved.filter(task => task && typeof task.text === "string")
+        .map((task, index) => ({
+          id: task.id ?? `legacy-${index}`,
+          text: task.text.slice(0, 180),
+          completed: Boolean(task.completed)
+        }))
+      : [];
+  } catch {
+    return [];
+  }
 }
 
-if (currentFilter === "pending") {
-    filteredTasks = tasks.filter(task => !task.completed);
+let tasks = loadTasks();
+
+function saveTasks() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  } catch {
+    emptyMessage.textContent = "تعذّر حفظ المهام في هذا المتصفح.";
+  }
 }
 
-filteredTasks.forEach(task => {
-    const li = document.createElement("li");
-    li.className = "task";
+function updateSummary() {
+  const completed = tasks.filter(task => task.completed).length;
+  taskCount.textContent = `${tasks.length} مهام`;
+  completedCount.textContent = `${completed} مكتملة`;
+  clearCompletedButton.hidden = completed === 0;
+}
 
-    if (task.completed) {
-        li.classList.add("completed");
-    }
+function renderTasks() {
+  taskList.replaceChildren();
+  const visibleTasks = tasks.filter(task => {
+    if (currentFilter === "completed") return task.completed;
+    if (currentFilter === "pending") return !task.completed;
+    return true;
+  });
 
-    li.innerHTML = `
-        <span>${task.text}</span>
+  visibleTasks.forEach(task => {
+    const item = document.createElement("li");
+    item.className = `task${task.completed ? " completed" : ""}`;
 
-        <div>
-            <button class="done">✓</button>
-            <button class="delete">حذف</button>
-        </div>
-    `;
+    const label = document.createElement("span");
+    label.textContent = task.text;
 
-    li.querySelector(".done").addEventListener("click", () => {
-        task.completed = !task.completed;
-        saveTasks();
-        showTasks();
+    const actions = document.createElement("div");
+    actions.className = "task-actions";
+
+    const doneButton = document.createElement("button");
+    doneButton.type = "button";
+    doneButton.className = "done";
+    doneButton.textContent = task.completed ? "تراجع" : "✓";
+    doneButton.setAttribute("aria-label", task.completed ? "إلغاء إكمال المهمة" : "إكمال المهمة");
+    doneButton.addEventListener("click", () => {
+      task.completed = !task.completed;
+      saveTasks();
+      renderTasks();
     });
 
-    li.querySelector(".delete").addEventListener("click", () => {
-        tasks = tasks.filter(item => item.id !== task.id);
-        saveTasks();
-        showTasks();
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "delete";
+    deleteButton.textContent = "حذف";
+    deleteButton.setAttribute("aria-label", `حذف المهمة: ${task.text}`);
+    deleteButton.addEventListener("click", () => {
+      tasks = tasks.filter(entry => entry.id !== task.id);
+      saveTasks();
+      renderTasks();
     });
 
-    taskList.appendChild(li);
-});
+    actions.append(doneButton, deleteButton);
+    item.append(label, actions);
+    taskList.append(item);
+  });
 
-emptyMessage.style.display =
-    filteredTasks.length === 0 ? "block" : "none";
+  emptyMessage.hidden = visibleTasks.length !== 0;
+  emptyMessage.textContent = tasks.length === 0
+    ? "لا توجد مهام حاليًا ✨"
+    : "لا توجد مهام في هذا التصنيف.";
+  updateSummary();
 }
-function addNewTask() { const text = taskInput.value.trim();
-if (text === "") {
-    alert("اكتب مهمة أولًا!");
+
+taskForm.addEventListener("submit", event => {
+  event.preventDefault();
+  const text = taskInput.value.trim();
+  if (!text) {
+    taskInput.focus();
     return;
-}
+  }
 
-const newTask = {
-    id: Date.now(),
-    text: text,
+  tasks.unshift({
+    id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`,
+    text,
     completed: false
-};
+  });
+  saveTasks();
+  taskInput.value = "";
+  currentFilter = "all";
+  filters.forEach(button => {
+    const active = button.dataset.filter === "all";
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  renderTasks();
+  taskInput.focus();
+});
 
-tasks.push(newTask);
-
-saveTasks();
-showTasks();
-
-taskInput.value = "";
-taskInput.focus();
-}
-addTask.addEventListener("click", addNewTask);
-taskInput.addEventListener("keydown", (event) => { if (event.key === "Enter") { addNewTask(); } });
-filters.forEach(filter => { filter.addEventListener("click", () => {
 filters.forEach(button => {
-        button.classList.remove("active");
+  button.addEventListener("click", () => {
+    currentFilter = button.dataset.filter;
+    filters.forEach(filter => {
+      const active = filter === button;
+      filter.classList.toggle("active", active);
+      filter.setAttribute("aria-pressed", String(active));
     });
-
-    filter.classList.add("active");
-
-    currentFilter = filter.dataset.filter;
-
-    showTasks();
+    renderTasks();
+  });
 });
+
+clearCompletedButton.addEventListener("click", () => {
+  tasks = tasks.filter(task => !task.completed);
+  saveTasks();
+  renderTasks();
 });
-showTasks();
+
+renderTasks();
